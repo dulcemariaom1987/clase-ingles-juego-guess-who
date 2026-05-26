@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess Who - Profesiones y Lugares</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --pink: #FF6B9D;
+    --purple: #A855F7;
+    --blue: #3B82F6;
+    --cyan: #06B6D4;
+    --green: #22C55E;
+    --yellow: #FBBF24;
+    --orange: #F97316;
+    --red: #EF4444;
+    --bg: #0F0A2E;
+    --card-bg: #1A1040;
+    --card2: #231558;
+    --text: #F0E6FF;
+    --muted: #A78BCA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle, #fff 1px, transparent 1px),
+      radial-gradient(circle, #fff 1px, transparent 1px);
+    background-size: 80px 80px, 120px 120px;
+    background-position: 0 0, 40px 40px;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* ======= SCREENS ======= */
+  .screen { display: none; animation: fadeIn 0.5s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ======= HEADER ======= */
+  .header {
+    text-align: center;
+    padding: 2rem 1rem 1rem;
+  }
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    line-height: 1;
+    display: block;
+  }
+  .subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    font-weight: 600;
+  }
+
+  /* ======= BUTTONS ======= */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn:hover { transform: scale(1.05); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+  }
+  .btn-secondary {
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: white;
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+  }
+  .btn-green {
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    color: white;
+    box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+  }
+  .btn-orange {
+    background: linear-gradient(135deg, var(--orange), var(--yellow));
+    color: white;
+    box-shadow: 0 4px 20px rgba(249, 115, 22, 0.4);
+  }
+  .btn-sm {
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  /* ======= SOUND BTN ======= */
+  .sound-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 0.3rem 0.8rem;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .sound-btn:hover { background: rgba(255,255,255,0.22); transform: scale(1.05); }
+
+  /* ======= CARDS ======= */
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid rgba(168,85,247,0.25);
+    border-radius: 20px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+  }
+
+  /* ======= INTRO SCREEN ======= */
+  #screen-intro {
+    padding: 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .intro-card {
+    background: var(--card2);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    animation: float 3s ease-in-out infinite;
+  }
+  .intro-card:nth-child(2) { animation-delay: 1s; }
+  .intro-card:nth-child(3) { animation-delay: 2s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .intro-card .emoji { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+  .intro-card h3 { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: var(--yellow); }
+  .intro-card p { font-size: 0.9rem; color: var(--muted); margin-top: 0.3rem; }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .mode-card {
+    background: var(--card2);
+    border-radius: 20px;
+    padding: 1.5rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .mode-card:hover { border-color: var(--purple); transform: translateY(-4px); box-shadow: 0 8px 30px rgba(168,85,247,0.3); }
+  .mode-card .emoji { font-size: 3.5rem; display: block; margin-bottom: 0.8rem; }
+  .mode-card h3 { font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: white; }
+  .mode-card p { font-size: 0.9rem; color: var(--muted); margin-top: 0.4rem; line-height: 1.5; }
+
+  /* ======= VOCABULARY SCREEN ======= */
+  #screen-vocab {
+    padding: 1rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    text-align: center;
+    margin: 1rem 0;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .vocab-tabs {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+  }
+
+  .tab-btn {
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    border-color: transparent;
+    color: white;
+  }
+  .tab-btn:hover:not(.active) { border-color: var(--purple); color: white; }
+
+  .vocab-panel { display: none; }
+  .vocab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .vocab-item {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 1rem 0.8rem;
+    text-align: center;
+    border: 1.5px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .vocab-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .vocab-item:hover::before { opacity: 0.12; }
+  .vocab-item:hover { border-color: var(--pink); transform: translateY(-2px); }
+  .vocab-item .v-emoji { font-size: 2rem; display: block; margin-bottom: 0.4rem; position: relative; z-index: 1; }
+  .vocab-item .v-en { font-weight: 800; font-size: 1rem; color: white; position: relative; z-index: 1; }
+  .vocab-item .v-es { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; position: relative; z-index: 1; }
+  .vocab-item .v-sound { margin-top: 0.5rem; position: relative; z-index: 1; }
+
+  /* ======= GAME SCREENS ======= */
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1rem;
+    background: var(--card-bg);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .game-score {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .score-badge {
+    background: var(--card2);
+    border-radius: 50px;
+    padding: 0.3rem 1rem;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .lives-display span {
+    font-size: 1.2rem;
+  }
+
+  /* GUESS WHO CLASSIC */
+  #screen-classic { padding: 0; }
+
+  .classic-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    min-height: calc(100vh - 60px);
+  }
+
+  @media (max-width: 700px) {
+    .classic-layout { grid-template-columns: 1fr; }
+  }
+
+  .classic-board {
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .classic-sidebar {
+    background: var(--card-bg);
+    border-left: 1px solid rgba(255,255,255,0.07);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .board-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    text-align: center;
+  }
+
+  .characters-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 500px) {
+    .characters-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .char-card {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+    border: 2px solid rgba(255,255,255,0.07);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    user-select: none;
+  }
+
+  .char-card .c-emoji { font-size: 1.8rem; display: block; }
+  .char-card .c-name { font-size: 0.72rem; font-weight: 700; color: white; margin-top: 0.2rem; line-height: 1.2; }
+  .char-card .c-place { font-size: 0.62rem; color: var(--muted); }
+  .char-card .c-sound-mini { margin-top: 0.3rem; }
+
+  .char-card.eliminated {
+    opacity: 0.2;
+    filter: grayscale(1);
+  }
+  .char-card.eliminated::after {
+    content: '❌';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    z-index: 2;
+  }
+
+  .char-card:hover:not(.eliminated) {
+    border-color: var(--pink);
+    transform: scale(1.05);
+  }
+
+  .secret-box {
+    background: linear-gradient(135deg, #2D1B6E, #1A1040);
+    border: 2px solid var(--purple);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+  }
+  .secret-box .label { font-size: 0.85rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .secret-box .mystery { font-size: 4rem; filter: blur(0px); }
+  .secret-box .mystery.hidden { filter: blur(8px); }
+  .secret-box .mystery-name { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--yellow); }
+
+  .questions-box {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 1rem;
+    flex: 1;
+    overflow-y: auto;
+    max-height: 300px;
+  }
+  .questions-box h4 { font-family: 'Fredoka One', cursive; color: var(--cyan); margin-bottom: 0.8rem; font-size: 1rem; }
+
+  .question-btn {
+    display: block;
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    margin-bottom: 0.4rem;
+  }
+  .question-btn:hover { background: rgba(168,85,247,0.2); border-color: var(--purple); }
+
+  .answer-area {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 1rem;
+    min-height: 80px;
+  }
+  .answer-area h4 { font-family: 'Fredoka One', cursive; color: var(--green); margin-bottom: 0.5rem; font-size: 1rem; }
+
+  .answer-display {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text);
+    min-height: 40px;
+  }
+
+  .answer-yes { color: var(--green); font-weight: 800; }
+  .answer-no { color: var(--red); font-weight: 800; }
+
+  .guess-area { margin-top: 0.5rem; }
+  .guess-area h4 { font-family: 'Fredoka One', cursive; color: var(--orange); margin-bottom: 0.5rem; font-size: 1rem; }
+
+  .guess-input-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .guess-select {
+    flex: 1;
+    background: var(--card2);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    color: white;
+    padding: 0.5rem 0.8rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .guess-select option { background: var(--card-bg); }
+
+  /* QUESTIONS GAME */
+  #screen-questions {
+    padding: 1rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .mystery-char {
+    text-align: center;
+    background: var(--card2);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    border: 2px solid rgba(255,200,0,0.3);
+  }
+
+  .mystery-emoji {
+    font-size: 5rem;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .mystery-emoji.blurred { filter: blur(6px); }
+
+  .clue-strip {
+    background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(59,130,246,0.2));
+    border-radius: 12px;
+    padding: 1rem;
+    margin: 0.8rem 0;
+    border: 1px solid rgba(168,85,247,0.3);
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .clue-label { color: var(--cyan); font-weight: 800; margin-right: 0.4rem; }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.8rem;
+    margin: 1rem 0;
+  }
+
+  .option-btn {
+    background: var(--card2);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 0.9rem;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .option-btn .opt-emoji { font-size: 1.8rem; }
+  .option-btn:hover { border-color: var(--purple); transform: translateY(-2px); background: rgba(168,85,247,0.15); }
+  .option-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.2); }
+  .option-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.2); }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 50px;
+    height: 8px;
+    margin: 0.5rem 0;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    border-radius: 50px;
+    transition: width 0.5s ease;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: var(--card-bg);
+    border: 1.5px solid var(--green);
+    border-radius: 14px;
+    padding: 0.8rem 1.5rem;
+    font-weight: 800;
+    font-size: 1rem;
+    z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: var(--green);
+    text-align: center;
+    max-width: 90vw;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: var(--red); color: var(--red); }
+  .toast.info { border-color: var(--cyan); color: var(--cyan); }
+
+  /* STARS CELEBRATION */
+  .confetti-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall 3s linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* RESULT SCREEN */
+  #screen-result {
+    padding: 2rem 1rem;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .result-emoji { font-size: 6rem; display: block; margin-bottom: 1rem; animation: bounce 0.6s ease; }
+  @keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+  }
+
+  .result-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-score {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin: 0.5rem 0 1.5rem;
+  }
+
+  .stars-row { font-size: 3rem; margin: 1rem 0; }
+
+  .result-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .classic-sidebar { border-left: none; border-top: 1px solid rgba(255,255,255,0.07); }
+    .characters-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* Pulsing glow */
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 10px rgba(168,85,247,0.3); }
+    50% { box-shadow: 0 0 25px rgba(168,85,247,0.6); }
+  }
+
+  .glow-purple { animation: pulse-glow 2s ease-in-out infinite; }
+
+  /* NAV BACK */
+  .nav-back {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0;
+    transition: color 0.2s;
+  }
+  .nav-back:hover { color: white; }
+
+  /* HINT CHIP */
+  .hint-chip {
+    display: inline-block;
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.4);
+    border-radius: 50px;
+    padding: 0.25rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--yellow);
+    font-weight: 700;
+    margin-top: 0.4rem;
+  }
+
+  /* HELP SECTION */
+  .help-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.8rem;
+    margin: 1rem 0;
+  }
+  .help-step {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .help-step .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    margin: 0 auto 0.6rem;
+  }
+  .help-step p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  .q-count-badge {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    border-radius: 50px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: white;
+    margin-left: 0.4rem;
+  }
+</style>
+</head>
+<body>
+
+<div id="confetti-container" class="confetti-wrap"></div>
+<div id="toast" class="toast"></div>
+
+<div class="content">
+
+<!-- ===== SCREEN: INTRO ===== -->
+<div id="screen-intro" class="screen active">
+  <div class="header">
+    <span class="logo">🎭 Guess Who!</span>
+    <div class="subtitle">¡El juego de adivinar profesiones y lugares! 🌟</div>
+  </div>
+
+  <div id="screen-intro-inner" style="max-width:800px;margin:0 auto;padding:0 1rem;">
+    <div class="intro-grid">
+      <div class="intro-card">
+        <span class="emoji">🏥</span>
+        <h3>Lugares</h3>
+        <p>Hospital, school, restaurant y más</p>
+      </div>
+      <div class="intro-card">
+        <span class="emoji">👩‍⚕️</span>
+        <h3>Profesiones</h3>
+        <p>Doctor, teacher, chef y más</p>
+      </div>
+      <div class="intro-card">
+        <span class="emoji">❓</span>
+        <h3>Preguntas</h3>
+        <p>"Do they work at a...?" </p>
+      </div>
+    </div>
+
+    <h2 style="font-family:'Fredoka One',cursive;font-size:1.4rem;text-align:center;color:var(--pink);margin:1.5rem 0 0.5rem;">¿Qué quieres hacer?</h2>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="showScreen('screen-vocab')">
+        <span class="emoji">📚</span>
+        <h3>Ver Vocabulario</h3>
+        <p>Repasa las profesiones y lugares con sonido</p>
+      </div>
+      <div class="mode-card" onclick="startClassicGame()">
+        <span class="emoji">🎲</span>
+        <h3>Jugar Guess Who</h3>
+        <p>¡El juego clásico! Adivina el personaje secreto haciendo preguntas en inglés</p>
+      </div>
+      <div class="mode-card" onclick="startQuestionsGame()">
+        <span class="emoji">⚡</span>
+        <h3>Reto Rápido</h3>
+        <p>¡Adivina el personaje con pistas! Practica vocabulario en inglés</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: VOCABULARY ===== -->
+<div id="screen-vocab" class="screen">
+  <div class="header" style="padding-bottom:0;">
+    <button class="nav-back" onclick="showScreen('screen-intro')">← Volver</button>
+    <div class="section-title">📖 Vocabulario</div>
+    <div class="vocab-tabs">
+      <button class="tab-btn active" onclick="switchTab('jobs')">👷 Profesiones</button>
+      <button class="tab-btn" onclick="switchTab('places')">🏙️ Lugares</button>
+      <button class="tab-btn" onclick="switchTab('questions')">❓ Preguntas útiles</button>
+    </div>
+  </div>
+
+  <div style="max-width:900px;margin:0 auto;padding:0.5rem 1rem 2rem;">
+    <!-- Jobs panel -->
+    <div id="panel-jobs" class="vocab-panel active">
+      <div class="vocab-grid" id="vocab-jobs"></div>
+    </div>
+    <!-- Places panel -->
+    <div id="panel-places" class="vocab-panel">
+      <div class="vocab-grid" id="vocab-places"></div>
+    </div>
+    <!-- Questions panel -->
+    <div id="panel-questions" class="vocab-panel">
+      <div id="vocab-questions-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: CLASSIC GUESS WHO ===== -->
+<div id="screen-classic" class="screen">
+  <div class="game-header">
+    <button class="nav-back" onclick="showScreen('screen-intro')">← Salir</button>
+    <div class="game-score">
+      <div class="score-badge">🎮 Ronda <span id="classic-round">1</span></div>
+      <div class="score-badge">⭐ <span id="classic-score">0</span> pts</div>
+      <div class="score-badge lives-display" id="classic-lives-display">❤️❤️❤️</div>
+    </div>
+  </div>
+
+  <div class="classic-layout">
+    <div class="classic-board">
+      <div class="board-title">🃏 Tablero — ¡Toca para eliminar!</div>
+      <div class="characters-grid" id="characters-grid"></div>
+    </div>
+
+    <div class="classic-sidebar">
+      <div class="secret-box glow-purple">
+        <div class="label">🔐 Personaje secreto de la computadora</div>
+        <div class="mystery" id="secret-display">❓</div>
+      </div>
+
+      <div class="questions-box">
+        <h4>💬 Haz una pregunta en inglés <span class="q-count-badge" id="q-remaining">20 preguntas</span></h4>
+        <div id="questions-list"></div>
+      </div>
+
+      <div class="answer-area">
+        <h4>🤖 Respuesta</h4>
+        <div class="answer-display" id="answer-display">
+          <span style="color:var(--muted);">Elige una pregunta arriba ↑</span>
+        </div>
+      </div>
+
+      <div class="guess-area">
+        <h4>🎯 ¡Adivina!</h4>
+        <div class="guess-input-row">
+          <select class="guess-select" id="guess-select"></select>
+          <button class="btn btn-orange btn-sm" onclick="makeGuess()">¡Es!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: FAST QUESTIONS ===== -->
+<div id="screen-questions" class="screen">
+  <div class="game-header">
+    <button class="nav-back" onclick="showScreen('screen-intro')">← Salir</button>
+    <div class="game-score">
+      <div class="score-badge">⭐ <span id="q-score">0</span> pts</div>
+      <div class="score-badge">📝 <span id="q-num">1</span>/10</div>
+    </div>
+  </div>
+
+  <div style="padding:1rem;max-width:650px;margin:0 auto;">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="q-progress" style="width:0%"></div>
+    </div>
+
+    <div class="mystery-char">
+      <span class="mystery-emoji" id="q-emoji">🧑</span>
+      <div style="margin-top:0.5rem;" id="q-clues"></div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:0.5rem;font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--cyan);">
+      ¿Quién es? — Who is it?
+    </div>
+
+    <div class="options-grid" id="q-options"></div>
+
+    <div style="text-align:center;margin-top:1rem;" id="q-next-area"></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: RESULT ===== -->
+<div id="screen-result" class="screen">
+  <span class="result-emoji" id="result-emoji">🏆</span>
+  <div class="result-title" id="result-title">¡Increíble!</div>
+  <div class="result-score" id="result-score">Anotaste 80 puntos</div>
+  <div class="stars-row" id="result-stars">⭐⭐⭐</div>
+  <p style="color:var(--muted);font-size:0.95rem;max-width:400px;margin:0 auto 1rem;line-height:1.6;" id="result-msg"></p>
+  <div class="result-buttons">
+    <button class="btn btn-primary" onclick="startClassicGame()">🎲 Jugar de nuevo</button>
+    <button class="btn btn-secondary" onclick="startQuestionsGame()">⚡ Reto rápido</button>
+    <button class="btn btn-green" onclick="showScreen('screen-vocab')">📚 Ver vocabulario</button>
+    <button class="btn" style="background:rgba(255,255,255,0.1);color:white;" onclick="showScreen('screen-intro')">🏠 Inicio</button>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ====== DATA ======
+const JOBS = [
+  { en: "Doctor", es: "Médico/a", emoji: "🧑‍⚕️", place: "hospital" },
+  { en: "Nurse", es: "Enfermero/a", emoji: "👩‍⚕️", place: "hospital" },
+  { en: "Teacher", es: "Profesor/a", emoji: "👩‍🏫", place: "school" },
+  { en: "Student", es: "Estudiante", emoji: "🎒", place: "school" },
+  { en: "Chef", es: "Chef / Cocinero", emoji: "👨‍🍳", place: "restaurant" },
+  { en: "Waiter", es: "Mesero/a", emoji: "🤵", place: "restaurant" },
+  { en: "Firefighter", es: "Bombero/a", emoji: "🧑‍🚒", place: "fire station" },
+  { en: "Police officer", es: "Policía", emoji: "👮", place: "police station" },
+  { en: "Pilot", es: "Piloto", emoji: "🧑‍✈️", place: "airport" },
+  { en: "Librarian", es: "Bibliotecario/a", emoji: "📚", place: "library" },
+  { en: "Farmer", es: "Granjero/a", emoji: "👨‍🌾", place: "farm" },
+  { en: "Mechanic", es: "Mecánico/a", emoji: "🔧", place: "garage" },
+  { en: "Dentist", es: "Dentista", emoji: "🦷", place: "dental clinic" },
+  { en: "Baker", es: "Panadero/a", emoji: "🥐", place: "bakery" },
+  { en: "Vet", es: "Veterinario/a", emoji: "🐾", place: "vet clinic" },
+  { en: "Postman", es: "Cartero/a", emoji: "📬", place: "post office" },
+];
+
+const PLACES = [
+  { en: "Hospital", es: "Hospital", emoji: "🏥" },
+  { en: "School", es: "Escuela", emoji: "🏫" },
+  { en: "Restaurant", es: "Restaurante", emoji: "🍽️" },
+  { en: "Fire station", es: "Estación de bomberos", emoji: "🚒" },
+  { en: "Police station", es: "Comisaría", emoji: "🚓" },
+  { en: "Airport", es: "Aeropuerto", emoji: "✈️" },
+  { en: "Library", es: "Biblioteca", emoji: "📖" },
+  { en: "Farm", es: "Granja", emoji: "🌾" },
+  { en: "Bakery", es: "Panadería", emoji: "🥖" },
+  { en: "Post office", es: "Correos", emoji: "📮" },
+  { en: "Vet clinic", es: "Clínica veterinaria", emoji: "🐶" },
+  { en: "Garage", es: "Taller mecánico", emoji: "🔩" },
+];
+
+const USEFUL_QUESTIONS = [
+  { q: "Do they work at a hospital?", t: "¿Trabajan en un hospital?", group: "Lugar" },
+  { q: "Do they work at a school?", t: "¿Trabajan en una escuela?", group: "Lugar" },
+  { q: "Do they work at a restaurant?", t: "¿Trabajan en un restaurante?", group: "Lugar" },
+  { q: "Do they work outdoors?", t: "¿Trabajan al aire libre?", group: "Característica" },
+  { q: "Do they wear a uniform?", t: "¿Usan uniforme?", group: "Característica" },
+  { q: "Do they help sick people?", t: "¿Ayudan a personas enfermas?", group: "Acción" },
+  { q: "Do they cook food?", t: "¿Cocinan comida?", group: "Acción" },
+  { q: "Do they teach?", t: "¿Enseñan?", group: "Acción" },
+  { q: "Are they a woman?", t: "¿Es una mujer?", group: "Persona" },
+  { q: "Do they drive?", t: "¿Conducen / manejan?", group: "Acción" },
+  { q: "Do they work with animals?", t: "¿Trabajan con animales?", group: "Acción" },
+  { q: "Do they work with fire?", t: "¿Trabajan con fuego?", group: "Acción" },
+];
+
+// ====== SPEECH ======
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    u.pitch = 1;
+    // Try to get an American English voice
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find(v => v.lang === 'en-US' && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Alex')));
+    if (preferred) u.voice = preferred;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function soundBtn(text, label = '🔊') {
+  return `<button class="sound-btn" onclick="speak('${text.replace(/'/g,"\\'")}');event.stopPropagation();">${label} Escuchar</button>`;
+}
+function soundBtnMini(text) {
+  return `<button class="sound-btn" style="padding:0.15rem 0.5rem;font-size:0.72rem;" onclick="speak('${text.replace(/'/g,"\\'")}');event.stopPropagation();">🔊</button>`;
+}
+
+// ====== SCREEN MANAGEMENT ======
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ====== VOCABULARY ======
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.vocab-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+function buildVocab() {
+  // Jobs
+  const jg = document.getElementById('vocab-jobs');
+  jg.innerHTML = JOBS.map(j => `
+    <div class="vocab-item" onclick="speak('${j.en.replace(/'/g,"\\'")}')">
+      <span class="v-emoji">${j.emoji}</span>
+      <div class="v-en">${j.en}</div>
+      <div class="v-es">${j.es}</div>
+      <div class="v-sound">${soundBtnMini(j.en)}</div>
+      <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem;">📍 ${j.place}</div>
+    </div>
+  `).join('');
+
+  // Places
+  const pg = document.getElementById('vocab-places');
+  pg.innerHTML = PLACES.map(p => `
+    <div class="vocab-item" onclick="speak('${p.en.replace(/'/g,"\\'")}')">
+      <span class="v-emoji">${p.emoji}</span>
+      <div class="v-en">${p.en}</div>
+      <div class="v-es">${p.es}</div>
+      <div class="v-sound">${soundBtnMini(p.en)}</div>
+    </div>
+  `).join('');
+
+  // Questions
+  const ql = document.getElementById('vocab-questions-list');
+  const groups = [...new Set(USEFUL_QUESTIONS.map(q => q.group))];
+  ql.innerHTML = groups.map(g => `
+    <div style="margin-bottom:1.2rem;">
+      <div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--yellow);margin-bottom:0.6rem;">📌 ${g}</div>
+      ${USEFUL_QUESTIONS.filter(q => q.group === g).map(q => `
+        <div style="background:var(--card2);border-radius:12px;padding:0.8rem 1rem;margin-bottom:0.5rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:800;color:white;font-size:0.95rem;">${q.q}</div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem;">${q.t}</div>
+          </div>
+          ${soundBtn(q.q, '🔊')}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ====== CLASSIC GAME ======
+let classicState = {};
+
+function startClassicGame() {
+  // Pick random secret character
+  const secret = JOBS[Math.floor(Math.random() * JOBS.length)];
+  classicState = {
+    secret,
+    eliminated: new Set(),
+    questionsLeft: 20,
+    score: 0,
+    round: 1,
+    lives: 3,
+  };
+
+  buildClassicBoard();
+  buildQuestionsList();
+  buildGuessSelect();
+  updateClassicUI();
+
+  document.getElementById('answer-display').innerHTML = '<span style="color:var(--muted);">Elige una pregunta arriba ↑</span>';
+  document.getElementById('secret-display').textContent = '❓';
+  document.getElementById('secret-display').classList.remove('hidden');
+
+  showScreen('screen-classic');
+}
+
+function buildClassicBoard() {
+  const grid = document.getElementById('characters-grid');
+  grid.innerHTML = JOBS.map((j, i) => `
+    <div class="char-card" id="char-${i}" onclick="toggleChar(${i})">
+      <span class="c-emoji">${j.emoji}</span>
+      <div class="c-name">${j.en}</div>
+      <div class="c-place">📍 ${j.place}</div>
+      <div class="c-sound-mini">${soundBtnMini(j.en + '. Works at ' + j.place)}</div>
+    </div>
+  `).join('');
+}
+
+function toggleChar(i) {
+  if (classicState.eliminated.has(i)) {
+    classicState.eliminated.delete(i);
+    document.getElementById('char-' + i).classList.remove('eliminated');
+  } else {
+    classicState.eliminated.add(i);
+    document.getElementById('char-' + i).classList.add('eliminated');
+  }
+}
+
+function buildQuestionsList() {
+  const list = document.getElementById('questions-list');
+  const questions = [
+    { q: "Do they work at a hospital?", check: j => j.place === 'hospital' },
+    { q: "Do they work at a school?", check: j => j.place === 'school' },
+    { q: "Do they work at a restaurant?", check: j => j.place === 'restaurant' },
+    { q: "Do they work at a fire station?", check: j => j.place === 'fire station' },
+    { q: "Do they work at an airport?", check: j => j.place === 'airport' },
+    { q: "Do they work at a library?", check: j => j.place === 'library' },
+    { q: "Do they work at a farm?", check: j => j.place === 'farm' },
+    { q: "Do they work at a bakery?", check: j => j.place === 'bakery' },
+    { q: "Do they work at a post office?", check: j => j.place === 'post office' },
+    { q: "Do they work at a police station?", check: j => j.place === 'police station' },
+    { q: "Do they work at a vet clinic?", check: j => j.place === 'vet clinic' },
+    { q: "Do they cook food?", check: j => ['chef','baker'].includes(j.en.toLowerCase()) },
+    { q: "Do they help sick people?", check: j => ['doctor','nurse','dentist'].includes(j.en.toLowerCase()) },
+    { q: "Do they wear a uniform?", check: j => ['doctor','nurse','police officer','firefighter','pilot','postman'].includes(j.en.toLowerCase()) },
+    { q: "Do they work with animals?", check: j => ['vet','farmer'].includes(j.en.toLowerCase()) },
+    { q: "Do they drive or fly?", check: j => ['pilot','mechanic'].includes(j.en.toLowerCase()) },
+    { q: "Do they work with fire?", check: j => j.en.toLowerCase() === 'firefighter' },
+    { q: "Do they teach?", check: j => ['teacher','student'].includes(j.en.toLowerCase()) },
+    { q: "Do they deliver letters?", check: j => j.en.toLowerCase() === 'postman' },
+    { q: "Do they fix things?", check: j => j.en.toLowerCase() === 'mechanic' },
+  ];
+  classicState.questions = questions;
+
+  list.innerHTML = questions.map((q, i) => `
+    <button class="question-btn" id="qbtn-${i}" onclick="askQuestion(${i})">
+      🔹 ${q.q}
+      <span style="float:right;opacity:0.5;font-size:0.78rem;" onclick="speak('${q.q.replace(/'/g,"\\'")}');event.stopPropagation();">🔊</span>
+    </button>
+  `).join('');
+}
+
+function askQuestion(idx) {
+  const q = classicState.questions[idx];
+  const answer = q.check(classicState.secret);
+  const answerText = answer ? 'YES! ✅' : 'NO ❌';
+  const tip = answer
+    ? `<span class="answer-yes">YES!</span> — <span style="font-size:0.85rem;color:var(--muted);">¡Sí! Elimina los que NO trabajan ahí.</span>`
+    : `<span class="answer-no">NO</span> — <span style="font-size:0.85rem;color:var(--muted);">¡No! Elimina los que SÍ trabajan ahí.</span>`;
+
+  document.getElementById('answer-display').innerHTML = `
+    <div style="font-weight:800;font-size:1.1rem;margin-bottom:0.3rem;">${q.q}</div>
+    <div style="font-size:1.4rem;margin-bottom:0.3rem;">${tip}</div>
+  `;
+
+  speak(q.q + '. The answer is. ' + (answer ? 'Yes' : 'No'));
+
+  // Disable used question
+  const btn = document.getElementById('qbtn-' + idx);
+  if (btn) {
+    btn.disabled = true;
+    btn.style.opacity = '0.35';
+    btn.style.textDecoration = 'line-through';
+  }
+
+  classicState.questionsLeft--;
+  document.getElementById('q-remaining').textContent = classicState.questionsLeft + ' preguntas';
+
+  if (classicState.questionsLeft <= 0) {
+    showToast('¡Se acabaron las preguntas! ¡Adivina ya! 🎯', 'info');
+  }
+}
+
+function buildGuessSelect() {
+  const sel = document.getElementById('guess-select');
+  sel.innerHTML = '<option value="">— Elige un personaje —</option>' +
+    JOBS.map((j, i) => `<option value="${i}">${j.emoji} ${j.en}</option>`).join('');
+}
+
+function makeGuess() {
+  const sel = document.getElementById('guess-select');
+  const idx = parseInt(sel.value);
+  if (isNaN(idx)) { showToast('¡Elige un personaje primero! 😅', 'error'); return; }
+
+  const guessed = JOBS[idx];
+  if (guessed.en === classicState.secret.en) {
+    classicState.score += 50 + classicState.questionsLeft * 2;
+    classicState.round++;
+
+    // Reveal secret
+    document.getElementById('secret-display').textContent = classicState.secret.emoji;
+
+    showConfetti();
+    speak('Yes! Correct! ' + classicState.secret.en + ' works at the ' + classicState.secret.place);
+    showToast(`🎉 ¡CORRECTO! Era: ${classicState.secret.emoji} ${classicState.secret.en}`, '');
+
+    setTimeout(() => {
+      if (classicState.round > 5) {
+        showResult(classicState.score, 'classic');
+      } else {
+        startClassicGame();
+      }
+    }, 2500);
+  } else {
+    classicState.lives--;
+    updateClassicUI();
+    speak('No. Try again!');
+    showToast(`❌ No es ${guessed.en}. Pista: trabaja en ${classicState.secret.place}`, 'error');
+
+    if (classicState.lives <= 0) {
+      document.getElementById('secret-display').textContent = classicState.secret.emoji;
+      speak('The answer is. ' + classicState.secret.en);
+      showToast(`💔 Era: ${classicState.secret.emoji} ${classicState.secret.en} — Works at the ${classicState.secret.place}`, 'error');
+      setTimeout(() => startClassicGame(), 3000);
+    }
+  }
+}
+
+function updateClassicUI() {
+  document.getElementById('classic-round').textContent = classicState.round;
+  document.getElementById('classic-score').textContent = classicState.score;
+  const hearts = '❤️'.repeat(classicState.lives) + '🖤'.repeat(3 - classicState.lives);
+  document.getElementById('classic-lives-display').textContent = hearts;
+}
+
+// ====== QUESTIONS GAME ======
+let qState = {};
+
+function startQuestionsGame() {
+  const shuffled = [...JOBS].sort(() => Math.random() - 0.5).slice(0, 10);
+  qState = { chars: shuffled, idx: 0, score: 0 };
+  showScreen('screen-questions');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const char = qState.chars[qState.idx];
+  const num = qState.idx + 1;
+
+  document.getElementById('q-num').textContent = num;
+  document.getElementById('q-score').textContent = qState.score;
+  document.getElementById('q-progress').style.width = ((num - 1) / 10 * 100) + '%';
+  document.getElementById('q-next-area').innerHTML = '';
+  document.getElementById('q-emoji').textContent = char.emoji;
+  document.getElementById('q-emoji').className = 'mystery-emoji blurred';
+
+  // Build clues
+  const clues = [
+    `<div class="clue-strip"><span class="clue-label">📍 Clue 1:</span> This person works at <strong style="color:var(--yellow);">${char.place}</strong>${soundBtnMini(char.place)}</div>`,
+  ];
+
+  // Add a second clue after 2 seconds
+  document.getElementById('q-clues').innerHTML = clues[0];
+
+  setTimeout(() => {
+    const clue2text = getClue2(char);
+    document.getElementById('q-clues').innerHTML += `<div class="clue-strip"><span class="clue-label">💡 Clue 2:</span> ${clue2text}</div>`;
+  }, 2000);
+
+  // Options: correct + 3 random wrong
+  const wrong = JOBS.filter(j => j.en !== char.en).sort(() => Math.random() - 0.5).slice(0, 3);
+  const all = [char, ...wrong].sort(() => Math.random() - 0.5);
+
+  document.getElementById('q-options').innerHTML = all.map(opt => `
+    <button class="option-btn" onclick="checkAnswer('${opt.en}', '${char.en}', this)">
+      <span class="opt-emoji">${opt.emoji}</span>
+      <span>${opt.en}</span>
+      <span style="font-size:0.78rem;color:var(--muted);">${opt.es}</span>
+      ${soundBtnMini(opt.en)}
+    </button>
+  `).join('');
+}
+
+function getClue2(char) {
+  const map = {
+    'doctor': `They help sick people and wear a white coat ${soundBtnMini('They help sick people')}`,
+    'nurse': `They take care of patients in a hospital ${soundBtnMini('They take care of patients')}`,
+    'teacher': `They teach subjects to students ${soundBtnMini('They teach subjects to students')}`,
+    'student': `They go to school to learn every day ${soundBtnMini('They go to school to learn')}`,
+    'chef': `They cook delicious food in a kitchen ${soundBtnMini('They cook delicious food')}`,
+    'waiter': `They bring food to the table ${soundBtnMini('They bring food to the table')}`,
+    'firefighter': `They put out fires and save lives ${soundBtnMini('They put out fires')}`,
+    'police officer': `They protect people and maintain order ${soundBtnMini('They protect people')}`,
+    'pilot': `They fly airplanes in the sky ${soundBtnMini('They fly airplanes')}`,
+    'librarian': `They help people find books to read ${soundBtnMini('They help people find books')}`,
+    'farmer': `They grow food and take care of animals ${soundBtnMini('They grow food')}`,
+    'mechanic': `They fix cars and machines ${soundBtnMini('They fix cars')}`,
+    'dentist': `They clean and fix your teeth ${soundBtnMini('They fix your teeth')}`,
+    'baker': `They make bread, cakes, and pastries ${soundBtnMini('They make bread and cakes')}`,
+    'vet': `They take care of sick animals ${soundBtnMini('They take care of animals')}`,
+    'postman': `They deliver letters and packages ${soundBtnMini('They deliver letters')}`,
+  };
+  return map[char.en.toLowerCase()] || `They work hard every day! ${soundBtnMini('They work hard every day')}`;
+}
+
+function checkAnswer(selected, correct, btn) {
+  // Disable all
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  // Reveal character
+  document.getElementById('q-emoji').className = 'mystery-emoji';
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    qState.score += 10;
+    document.getElementById('q-score').textContent = qState.score;
+    speak('Correct! ' + correct);
+    showToast('🎉 ¡Correcto! +10 puntos', '');
+    showConfetti();
+  } else {
+    btn.classList.add('wrong');
+    // Highlight correct
+    document.querySelectorAll('.option-btn').forEach(b => {
+      if (b.textContent.includes(correct)) b.classList.add('correct');
+    });
+    speak('The answer is. ' + correct);
+    showToast('❌ Era: ' + correct, 'error');
+  }
+
+  // Next button
+  setTimeout(() => {
+    document.getElementById('q-next-area').innerHTML = `
+      <button class="btn btn-primary" onclick="nextQuestion()">
+        ${qState.idx < 9 ? '➡️ Siguiente personaje' : '🏁 Ver resultado'}
+      </button>
+    `;
+  }, 1000);
+}
+
+function nextQuestion() {
+  qState.idx++;
+  if (qState.idx >= 10) {
+    showResult(qState.score, 'questions');
+  } else {
+    loadQuestion();
+  }
+}
+
+// ====== RESULT ======
+function showResult(score, mode) {
+  const stars = score >= 80 ? 3 : score >= 50 ? 2 : 1;
+  const messages = {
+    3: ["¡Eres una estrella! 🌟", "¡Fantástico! Aprendiste todo muy bien."],
+    2: ["¡Muy bien! 🎊", "¡Buen trabajo! Sigue practicando."],
+    1: ["¡Buen intento! 💪", "¡No te rindas! La práctica hace al maestro."],
+  };
+  const emoji = stars === 3 ? "🏆" : stars === 2 ? "🎉" : "💪";
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = messages[stars][0];
+  document.getElementById('result-score').textContent = `Anotaste ${score} puntos`;
+  document.getElementById('result-stars').textContent = '⭐'.repeat(stars) + '🌑'.repeat(3 - stars);
+  document.getElementById('result-msg').textContent = messages[stars][1];
+
+  if (stars === 3) {
+    showConfetti();
+    speak('Amazing! You are a superstar!');
+  } else {
+    speak('Great job! Keep practicing!');
+  }
+
+  showScreen('screen-result');
+}
+
+// ====== CONFETTI ======
+function showConfetti() {
+  const container = document.getElementById('confetti-container');
+  const colors = ['#FF6B9D','#A855F7','#3B82F6','#06B6D4','#22C55E','#FBBF24','#F97316'];
+  container.innerHTML = '';
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random() * 100}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-delay: ${Math.random() * 1.5}s;
+      animation-duration: ${2 + Math.random() * 2}s;
+    `;
+    container.appendChild(el);
+  }
+  setTimeout(() => container.innerHTML = '', 5000);
+}
+
+// ====== TOAST ======
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type ? ' ' + type : '') + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ====== INIT ======
+window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined
+  ? window.speechSynthesis.onvoiceschanged = () => {}
+  : null;
+
+buildVocab();
+</script>
+</body>
+</html>
